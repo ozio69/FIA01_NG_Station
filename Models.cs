@@ -7,7 +7,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace DTX01_NGWorkStation
+namespace FIA01_NG_WorkStation
 {
     public class StationInfo
     {

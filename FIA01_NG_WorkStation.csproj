@@ -6,8 +6,8 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{66864E15-93BE-48A3-9831-825C1120B7C4}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <RootNamespace>DTX01_NGWorkStation</RootNamespace>
-    <AssemblyName>DTX01_NGWorkStation</AssemblyName>
+    <RootNamespace>FIA01_NG_WorkStation</RootNamespace>
+    <AssemblyName>FIA01_NG_WorkStation</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -112,6 +112,7 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="README.md" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

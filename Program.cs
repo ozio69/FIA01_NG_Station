@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace DTX01_NGWorkStation
+namespace FIA01_NG_WorkStation
 {
     static class Program
     {

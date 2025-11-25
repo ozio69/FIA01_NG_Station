@@ -11,41 +11,99 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace DTX01_NGWorkStation
+namespace FIA01_NG_WorkStation
 {
-    public partial class Form1: Form
+    public partial class Form1 : Form
     {
         List<StationInfo> stations = new List<StationInfo>
         {
-            new StationInfo { Id=13, Name="二保與SN燒錄", HasNG=true, NeedPcbaSN=true },
-            new StationInfo { Id=5,  Name="PCBA板測", HasNG=true, NeedPcbaSN=true },
-            new StationInfo { Id=1,  Name="電芯分選機", HasNG=true, NeedCellSN=true },
-            new StationInfo { Id=2,  Name="電池磚組裝", HasNG=false },
-            new StationInfo { Id=3,  Name="雷射焊接機", HasNG=false },
-            new StationInfo { Id=4,  Name="電池磚測試", HasNG=true, NeedCorePackSN=true },
-            new StationInfo { Id=6,  Name="半成品測試", HasNG=true, NeedCorePackSN=true, NeedPcbaSN=true, NeedLabelSN=true },
-            new StationInfo { Id=7,  Name="成品測試站", HasNG=true, NeedLabelSN=true },
-            new StationInfo { Id=8,  Name="氣密測試站", HasNG=true, NeedLabelSN=true },
-            new StationInfo { Id=14, Name="製造日期燒錄", HasNG=true, NeedLabelSN=true },
-            new StationInfo { Id=9,  Name="成品外觀檢測", HasNG=true, NeedLabelSN=true },
-            new StationInfo { Id=10, Name="成品包裝", HasNG=false },
-            new StationInfo { Id=11, Name="打棧板", HasNG=false },
-            new StationInfo { Id=12, Name="OBA品保抽檢", HasNG=true, NeedLabelSN=true },
-            new StationInfo { Id=100,  Name="倍速線組裝", HasNG=true, NeedCorePackSN=true }
+            new StationInfo { Id=1,  Name="PCBA板測", HasNG=true, NeedPcbaSN=true },
+            new StationInfo { Id=2,  Name="Cell測試機", HasNG=true, NeedCellSN=true },
+            new StationInfo { Id=3,  Name="雷射焊接機(AI)", HasNG=true, NeedPcbaSN=true, NeedCellSN=true },
+            new StationInfo { Id=4,  Name="音波機", HasNG=true, NeedPcbaSN=true, NeedCellSN=true  },
+            new StationInfo { Id=5,  Name="貼標機", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=6,  Name="標籤檢測試(AOI)", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=7,  Name="成品測試機", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=8,  Name="影像辨識", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=9,  Name="GP12", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=11, Name="單體秤重", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=12, Name="連接器檢測", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=13, Name="首件檢查", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=14, Name="外觀檢查", HasNG=true, NeedLabelSN=true },
+            new StationInfo { Id=15, Name="拉力測試", HasNG=true, NeedCellSN=true },
         };
 
         private bool flag_sn_validation = true;
         private Dictionary<int, List<DateTime>> stationSaveTimes = new Dictionary<int, List<DateTime>>();
 
+        // NgId 累加用：啟動時會由 CSV 決定起始值
+        private int ngCounter = 0;
+
         public Form1()
         {
             InitializeComponent();
-            // 將工站名稱加入下拉式選單 (假設有一個 ComboBox 叫 comboBoxStations)
+
+            // 先決定目前已用到的最大 NgId，之後再開始累加
+            InitializeMaxNgId();
+
+            // 將工站名稱加入下拉式選單
             foreach (var s in stations)
             {
                 if (s.HasNG)
                     comboBoxStations.Items.Add(s.Name);
             }
+        }
+
+        /// <summary>
+        /// 啟動程式時，掃描 ./saves 下面所有 .csv，
+        /// 找出已存在的最大 NgId，設定給 ngCounter。
+        /// 之後每次存檔就 ngCounter++，做到跨日持續累加。
+        /// </summary>
+        private void InitializeMaxNgId()
+        {
+            string dir = "./saves";
+            if (!Directory.Exists(dir))
+            {
+                // 沒有資料夾表示還沒任何紀錄，ngCounter 保持 0
+                return;
+            }
+
+            int maxId = 0;
+
+            foreach (var file in Directory.GetFiles(dir, "*.csv"))
+            {
+                using (var sr = new StreamReader(file, Encoding.UTF8, true))
+                {
+                    string line;
+                    bool isFirstLine = true;
+
+                    while ((line = sr.ReadLine()) != null)
+                    {
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
+
+                        // 第一列若是標題行，以 NgId 開頭就跳過
+                        if (isFirstLine)
+                        {
+                            isFirstLine = false;
+                            if (line.StartsWith("NgId", StringComparison.OrdinalIgnoreCase))
+                                continue;
+                        }
+
+                        string[] parts = line.Split(',');
+                        if (parts.Length == 0)
+                            continue;
+
+                        if (int.TryParse(parts[0], out int id))
+                        {
+                            if (id > maxId)
+                                maxId = id;
+                        }
+                    }
+                }
+            }
+
+            ngCounter = maxId;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -69,14 +127,12 @@ namespace DTX01_NGWorkStation
             {
                 textBoxLabelSN.Enabled = station.NeedLabelSN;
                 textBoxPcbaSN.Enabled = station.NeedPcbaSN;
-                textBoxCorePackSN.Enabled = station.NeedCorePackSN;
                 textBoxCellSN.Enabled = station.NeedCellSN;
             }
             else
             {
                 textBoxLabelSN.Enabled = false;
                 textBoxPcbaSN.Enabled = false;
-                textBoxCorePackSN.Enabled = false;
                 textBoxCellSN.Enabled = false;
             }
             ClearAllSnTextbox();
@@ -92,15 +148,14 @@ namespace DTX01_NGWorkStation
         {
             if (ValidateRequiredFields() == true)
             {
-                if(flag_sn_validation == true)
+                if (flag_sn_validation == true)
                 {
-                    if(ValidateSnFormat() == true)
+                    if (ValidateSnFormat() == true)
                     {
                         // do nothing
                     }
                     else
                     {
-                        // return
                         return;
                     }
                 }
@@ -112,7 +167,7 @@ namespace DTX01_NGWorkStation
                     if (station != null)
                         stationId = station.Id;
                 }
-                
+
                 if (stationId != -1)
                 {
                     CheckStationSaveLimit(stationId);
@@ -140,7 +195,7 @@ namespace DTX01_NGWorkStation
             return field;
         }
 
-        private void SaveCSV() 
+        private void SaveCSV()
         {
             string dir = "./saves";
             if (!Directory.Exists(dir))
@@ -151,7 +206,7 @@ namespace DTX01_NGWorkStation
             var lines = new List<string>();
 
             if (writeHeader)
-                lines.Add("Timestamp,StationId,StationName,LabelSn,PcbaSn,CorePackSn,CellSn,Memo");
+                lines.Add("NgId,Timestamp,StationId,StationName,LabelSn,PcbaSn,CellSn,Memo");
 
             string timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             int stationId = -1;
@@ -161,18 +216,23 @@ namespace DTX01_NGWorkStation
             {
                 var station = stations.FirstOrDefault(s => s.Name == selectedStationName);
                 if (station != null)
+                {
                     stationId = station.Id;
                     stationName = station.Name;
+                }
             }
+
             string labelSn = textBoxLabelSN.Text;
             string pcbaSn = textBoxPcbaSN.Text;
-            string corePackSn = textBoxCorePackSN.Text;
             string cellSn = textBoxCellSN.Text;
             string memo = EscapeForNaiveCsv(textBoxMemo.Text);
 
-            lines.Add($"{timestamp},{stationId},{stationName},{labelSn},{pcbaSn},{corePackSn},{cellSn},{memo}");
+            // 這裡改成「持續累加」：啟動時由 InitializeMaxNgId 決定起始值
+            ngCounter++;
+            int ngId = ngCounter;
 
-            // 使用 UTF-8 BOM 編碼寫入，確保中文不會亂碼
+            lines.Add($"{ngId},{timestamp},{stationId},{stationName},{labelSn},{pcbaSn},{cellSn},{memo}");
+
             using (var sw = new StreamWriter(file, true, new UTF8Encoding(true)))
             {
                 foreach (var line in lines)
@@ -223,7 +283,8 @@ namespace DTX01_NGWorkStation
         {
             foreach (Control c in this.Controls)
             {
-                if (c is TextBox tb) {
+                if (c is TextBox tb)
+                {
                     if (tb.Name.EndsWith("SN"))
                     {
                         tb.Text = "";
@@ -243,21 +304,12 @@ namespace DTX01_NGWorkStation
             }
         }
 
-        public static bool ValidateCorePackSN(string sn)
+        public static bool ValidateBmsSN(string sn)  //PCBA SN
         {
             if (string.IsNullOrEmpty(sn))
                 return false;
 
-            string pattern = @"^0101-CORE-[0-9A-Z][0-9]{4}$";
-            return Regex.IsMatch(sn, pattern);
-        }
-
-        public static bool ValidateBmsSN(string sn)
-        {
-            if (string.IsNullOrEmpty(sn))
-                return false;
-
-            string pattern = @"^0101-BMS-[0-9A-Z][0-9]{4}$";
+            string pattern = @"^\d{13}$";
             return Regex.IsMatch(sn, pattern);
         }
 
@@ -266,22 +318,13 @@ namespace DTX01_NGWorkStation
             if (string.IsNullOrEmpty(sn))
                 return false;
 
-            string pattern = @"^PD2231[0-9A-Z][0-9]{4}$";
+            // 驗證格式: ddmmyyyy-E1xxxxxxx
+            string pattern = @"^\d{8}-E1\d{7}$";
             return Regex.IsMatch(sn, pattern);
         }
 
         private bool ValidateSnFormat()
         {
-            // CorePackSN
-            if (textBoxCorePackSN.Enabled && !string.IsNullOrWhiteSpace(textBoxCorePackSN.Text))
-            {
-                if (!ValidateCorePackSN(textBoxCorePackSN.Text))
-                {
-                    MessageBox.Show("CorePack SN 格式錯誤！", "格式錯誤", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    textBoxCorePackSN.Focus();
-                    return false;
-                }
-            }
             // BmsSN
             if (textBoxPcbaSN.Enabled && !string.IsNullOrWhiteSpace(textBoxPcbaSN.Text))
             {
@@ -384,10 +427,20 @@ namespace DTX01_NGWorkStation
 
         private void textBoxLabelSN_TextChanged(object sender, EventArgs e)
         {
-            if (textBoxLabelSN.Text.StartsWith("PDEL2231,")) 
-            { 
-                textBoxLabelSN.Text = textBoxLabelSN.Text.Replace("PDEL2231,", "");
+            const string fixedPrefix = "9856791080-000000000000000-0-";
+
+            if (textBoxLabelSN.Text.StartsWith(fixedPrefix))
+            {
+                string trimmed = textBoxLabelSN.Text.Substring(fixedPrefix.Length);
+                string[] parts = trimmed.Split('-');
+
+                if (parts.Length >= 3)
+                {
+                    textBoxLabelSN.Text = $"{parts[parts.Length - 2]}-{parts[parts.Length - 1]}";
+                    textBoxLabelSN.SelectionStart = textBoxLabelSN.Text.Length;
+                }
             }
         }
+
     }
 }

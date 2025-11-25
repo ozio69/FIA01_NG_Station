@@ -1,4 +1,4 @@
-﻿namespace DTX01_NGWorkStation
+﻿namespace FIA01_NG_WorkStation
 {
     partial class Form1
     {
@@ -41,8 +41,6 @@
             this.label3 = new System.Windows.Forms.Label();
             this.textBoxPcbaSN = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
-            this.textBoxCorePackSN = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
             this.textBoxCellSN = new System.Windows.Forms.TextBox();
             this.buttonSave = new System.Windows.Forms.Button();
@@ -63,13 +61,13 @@
             this.lblTitle.Font = new System.Drawing.Font("微軟正黑體", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.lblTitle.Location = new System.Drawing.Point(96, 29);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(355, 47);
+            this.lblTitle.Size = new System.Drawing.Size(337, 47);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "DTX01 NG紀錄工站";
+            this.lblTitle.Text = "FIA01 NG紀錄工站";
             // 
             // pictureBox1
             // 
-            this.pictureBox1.BackgroundImage = global::DTX01_NGWorkStation.Properties.Resources.icon;
+            this.pictureBox1.BackgroundImage = global::FIA01_NG_WorkStation.Properties.Resources.icon;
             this.pictureBox1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.pictureBox1.Location = new System.Drawing.Point(12, 12);
             this.pictureBox1.Name = "pictureBox1";
@@ -122,7 +120,7 @@
             // textBoxLabelSN
             // 
             this.textBoxLabelSN.Font = new System.Drawing.Font("微軟正黑體", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.textBoxLabelSN.Location = new System.Drawing.Point(705, 131);
+            this.textBoxLabelSN.Location = new System.Drawing.Point(705, 182);
             this.textBoxLabelSN.Name = "textBoxLabelSN";
             this.textBoxLabelSN.Size = new System.Drawing.Size(474, 39);
             this.textBoxLabelSN.TabIndex = 6;
@@ -132,7 +130,7 @@
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("微軟正黑體", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label3.Location = new System.Drawing.Point(449, 123);
+            this.label3.Location = new System.Drawing.Point(449, 174);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(250, 47);
             this.label3.TabIndex = 7;
@@ -142,7 +140,7 @@
             // textBoxPcbaSN
             // 
             this.textBoxPcbaSN.Font = new System.Drawing.Font("微軟正黑體", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.textBoxPcbaSN.Location = new System.Drawing.Point(705, 218);
+            this.textBoxPcbaSN.Location = new System.Drawing.Point(705, 283);
             this.textBoxPcbaSN.Name = "textBoxPcbaSN";
             this.textBoxPcbaSN.Size = new System.Drawing.Size(474, 39);
             this.textBoxPcbaSN.TabIndex = 8;
@@ -151,29 +149,11 @@
             // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("微軟正黑體", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label4.Location = new System.Drawing.Point(519, 210);
+            this.label4.Location = new System.Drawing.Point(519, 275);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(180, 47);
             this.label4.TabIndex = 9;
             this.label4.Text = "PCBA SN";
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("微軟正黑體", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label5.Location = new System.Drawing.Point(440, 293);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(259, 47);
-            this.label5.TabIndex = 10;
-            this.label5.Text = "Core Pack SN";
-            // 
-            // textBoxCorePackSN
-            // 
-            this.textBoxCorePackSN.Font = new System.Drawing.Font("微軟正黑體", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.textBoxCorePackSN.Location = new System.Drawing.Point(705, 301);
-            this.textBoxCorePackSN.Name = "textBoxCorePackSN";
-            this.textBoxCorePackSN.Size = new System.Drawing.Size(474, 39);
-            this.textBoxCorePackSN.TabIndex = 11;
             // 
             // label6
             // 
@@ -283,8 +263,6 @@
             this.Controls.Add(this.buttonSave);
             this.Controls.Add(this.textBoxCellSN);
             this.Controls.Add(this.label6);
-            this.Controls.Add(this.textBoxCorePackSN);
-            this.Controls.Add(this.label5);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.textBoxPcbaSN);
             this.Controls.Add(this.label3);
@@ -297,7 +275,7 @@
             this.Controls.Add(this.lblTitle);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Form1";
-            this.Text = "DTX01 NG紀錄工站V0.4";
+            this.Text = "FIA01 NG紀錄工站 V1.1";
             this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.groupBox1.ResumeLayout(false);
@@ -319,8 +297,6 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.TextBox textBoxPcbaSN;
         private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.TextBox textBoxCorePackSN;
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.TextBox textBoxCellSN;
         private System.Windows.Forms.Button buttonSave;
